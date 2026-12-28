@@ -2,11 +2,11 @@ from database import Base
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
 
 
-class User(Base):
+class Users(Base):
 	__tablename__ = 'users'
 
 	id = Column(Integer, primary_key=True, index=True)
-	fist_name = Column(String(255), nullable=False)
+	first_name = Column(String(255), nullable=False)
 	last_name = Column(String(255), nullable=False)
 	email = Column(String(255), unique=True, nullable=False)
 	username = Column(String(255), nullable=False)
