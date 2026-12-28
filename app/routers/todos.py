@@ -9,6 +9,11 @@ from sqlalchemy.orm import Session
 import models
 from starlette import status
 
+# The dot (.) in from .auth import get_current_user signals a relative import—it tells Python to look for auth.py
+# inside the exact same package folder (routers/) as the current file (todos.py).
+from .auth import get_current_user
+
+
 router = APIRouter(
 	prefix="/todos",
 	tags=["todos"],
@@ -16,6 +21,16 @@ router = APIRouter(
 
 # Reusable Dependency Annotation
 db_dependency = Annotated[Session, Depends(get_db)]
+
+# creates a reusable type alias that instructs FastAPI to run get_current_user before a route executes and
+# pass the returned user dictionary into your endpoint.
+
+# Annotated[...] (from Python's built-in typing module):
+
+# Depends(get_current_user): Tells FastAPI to execute your get_current_user function automatically
+# whenever a route using this dependency is called.
+user_dependency = Annotated[dict, Depends(get_current_user)]
+
 
 
 # READ ALL (GET) - Get all Todos
