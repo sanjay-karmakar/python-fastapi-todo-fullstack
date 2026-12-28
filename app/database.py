@@ -2,17 +2,16 @@ import os
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 load_dotenv()
 
-DB_TYPE = os.environ.get("DB_TYPE", "mysql").lower()
+DB_TYPE = os.environ.get("DB_TYPE", "postgres").lower()
 DB_USER = os.environ.get("DB_USER")
 DB_PASS = os.environ.get("DB_PASS")
 DB_HOST = os.environ.get("DB_HOST")
 DB_NAME = os.environ.get("DB_NAME")
 
-# Formats "user:pass@" if password exists, or "user@" if password is blank
 auth = f"{DB_USER}:{DB_PASS}" if DB_PASS else DB_USER
 
 if DB_TYPE == "postgres":
@@ -20,12 +19,13 @@ if DB_TYPE == "postgres":
 	DATABASE_URL = f"postgresql+psycopg://{auth}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 else:
 	DB_PORT = os.environ.get("DB_PORT", 3306)
-	DATABASE_URL = f"mysql+pysql://{auth}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+	DATABASE_URL = f"mysql+pymysql://{auth}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
 # Create an engine
 engine = create_engine(
 	DATABASE_URL,
 	pool_pre_ping=True,
+	# Using pool_pre_ping=True in SQLAlchemy prevents database crashes caused by stale or dropped connections.
 )
 
 # Create database session
