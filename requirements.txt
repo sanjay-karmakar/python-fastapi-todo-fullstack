@@ -1,0 +1,12 @@
+fastapi[standard]==0.169.1
+uvicorn[standard]==0.58.0
+
+
+
+
+# Windows users use: python -m pip install -r requirements.txt
+# To apply updates: python -m pip install --upgrade -r requirements.txt
+
+# Mac users use: pip3 install -r requirements.txt
+
+# Run the application using: fastapi dev app/main.py
