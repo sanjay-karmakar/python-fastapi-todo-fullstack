@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 
 
 # Pydantic Schema for Request Validation
-class Users(BaseModel):
+class UserRequest(BaseModel):
 	first_name: str = Field(min_length=1, max_length=255)
 	last_name: str = Field(min_length=1, max_length=255)
 	email: str = Field(min_length=1, max_length=255)
@@ -13,7 +13,7 @@ class Users(BaseModel):
 
 
 # Pydantic Schema for Request Validation
-class Todos(BaseModel):
+class TodoRequest(BaseModel):
 	title: str = Field(min_length=1, max_length=200)
 	description: str | None = Field(default=None, max_length=255)
 	priority: int | None = Field(default=1, gt=0, lt=6)
