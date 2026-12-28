@@ -22,6 +22,6 @@ class Todos(Base):
 	title = Column(String(255), nullable=False)
 	description = Column(String(255), nullable=True)
 	priority = Column(Integer, nullable=True)
-	complete = Column(Boolean, nullable=True)
+	complete = Column(Boolean, nullable=False)
 
-	user_id = Column(Integer, ForeignKey('users.id'))
+	user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
