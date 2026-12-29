@@ -11,6 +11,7 @@ class Users(Base):
 	email = Column(String(255), unique=True, nullable=False)
 	username = Column(String(255), nullable=False)
 	password = Column(String(255), nullable=False)
+	phone_number = Column(String(255), nullable=True)
 	is_active = Column(Boolean, default=True)
 	role = Column(String(255), nullable=True)
 

@@ -12,6 +12,8 @@ bcrypt==5.1.0
 python-jose[cryptography]==3.5.0
 # For pytest
 pytest==9.2.0
+# For migration
+alembic==1.20.1
 
 
 
@@ -23,6 +25,13 @@ pytest==9.2.0
 # Run the application using: fastapi dev app/main.py
 
 # To generate a secret key: python -c "import secrets; print(secrets.token_hex(32))"
+
+# Alembic: pip install alembic
+    #1. alembic init <environment_nane>     => Initialize a NEW, generic environment
+    #2. alembic revision -m <message>       => How we create a NEW alembic file where we can add some type of database upgrade. Each new revision will have a Revision #ID
+
+    #3.     alembic upgrade <revision #>    => Run our UPGRADE migration to our database. It defines how we actually run the migration.
+    #4.     alembic downgrade -1            => Run our DOWNGRADE migration to our database
 
 # Setps: Configuration
 # 1. Create database.py file
@@ -38,3 +47,11 @@ pytest==9.2.0
 # 7. main.py
 
 # Set utils.py for "pytest"
+# 8. test/test_todos.py
+# 9. test/test_auth.py
+
+# Set Alembic for migration
+# 10. alembic init <environment_nane>
+# 11. configure: alembic/env.py
+# 12: alembic revision -m "Create phone_number for users table"
+# 13: alembic upgrade 52f57defaf4e      <- this is Revision ID of the created migration file

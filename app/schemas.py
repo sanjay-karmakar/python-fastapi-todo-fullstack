@@ -8,6 +8,7 @@ class UserRequest(BaseModel):
 	email: str = Field(min_length=1, max_length=255)
 	username: str = Field(min_length=1, max_length=255)
 	password: str = Field(min_length=1, max_length=255)
+	phone_number: str | None = Field(default=None, max_length=255)
 	is_active: bool = Field(default=True)
 	role: str | None = Field(default=None)
 
