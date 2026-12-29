@@ -1,7 +1,17 @@
 fastapi[standard]==0.169.1
 uvicorn[standard]==0.58.0
+# For environment file
 dotenv==0.9.9
+# For database
 SQLAlchemy==2.1.10
+psycopg==3.3.11
+# For password
+passlib==1.9.6
+bcrypt==5.1.0
+# For JWT
+python-jose[cryptography]==3.5.0
+# For pytest
+pytest==9.2.0
 
 
 
@@ -11,3 +21,20 @@ SQLAlchemy==2.1.10
 # Mac users use: pip3 install -r requirements.txt
 
 # Run the application using: fastapi dev app/main.py
+
+# To generate a secret key: python -c "import secrets; print(secrets.token_hex(32))"
+
+# Setps: Configuration
+# 1. Create database.py file
+# 2. models.py
+# 3. schemas.py
+
+# Set Routes
+# 4. routes/todos.py
+# 5. main.py
+
+# Set routes
+# 6. routes/auth.py
+# 7. main.py
+
+# Set utils.py for "pytest"

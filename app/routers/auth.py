@@ -100,7 +100,7 @@ def login_for_access_token(db: db_dependency, form_data: Annotated[OAuth2Passwor
 	# pprint(vars(user))
 
 	if not user:
-		raise HTTPException(status_code=400, detail="Incorrect username or password")
+		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Incorrect username or password")
 	else:
 		token = create_access_token(user.username, user.id, user.role, timedelta(minutes=30))
 
@@ -121,6 +121,5 @@ def get_current_user(token: Annotated[str, Depends(oauth2_bearer)]):
 			raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
 		return {'username': username, 'user_id': user_id, 'user_role': user_role}
-
 	except JWTError:
 		raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate credentials")

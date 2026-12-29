@@ -41,10 +41,10 @@ async def read_all(db: db_dependency):
 
 # CREATE (POST) - Endpoint to add a new todo item to the database
 @router.post("/create-todo", status_code=status.HTTP_201_CREATED)
-def create_todo(db: db_dependency, todo_request: TodoRequest):
+def create_todo(db: db_dependency, user: user_dependency, todo_request: TodoRequest):
 	# Convert validated Pydantic data into a SQLAlchemy ORM model instance.
 	# At this point, todo_model.id is None because MySQL hasn't saved it yet.
-	todo_model = models.Todos(**todo_request.model_dump(), user_id=1)
+	todo_model = models.Todos(**todo_request.model_dump(), user_id=user.get("user_id"))
 
 	try:
 		# Stage the new record in the current database session (pending transaction)
@@ -99,6 +99,7 @@ def update_todo(db: db_dependency, todo_request: TodoRequest, todo_id: int = Pat
 
 	# Stage and save the updated record to MySQL
 	try:
+		db.add(todo_model)
 		db.commit()
 	except IntegrityError:
 		db.rollback()

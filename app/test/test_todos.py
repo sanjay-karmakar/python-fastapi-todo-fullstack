@@ -61,7 +61,7 @@ def test_read_one(test_todo):
 
 # READ ONE BY ID (GET) - NOT FOUND
 def test_read_one_not_found(test_todo):
-	response = client.get("/todos/2")
+	response = client.get("/todos/999")
 	assert response.status_code == status.HTTP_404_NOT_FOUND
 	assert response.json() == {"detail": "Not found."}
 
