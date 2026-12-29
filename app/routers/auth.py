@@ -4,7 +4,10 @@ from datetime import timedelta, datetime, timezone
 from pprint import pprint
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+# For templating
+from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
 
 from passlib.context import CryptContext
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
@@ -15,7 +18,9 @@ from database import get_db
 
 from schemas import UserRequest
 from sqlalchemy.orm import Session
-from psycopg import IntegrityError
+# from psycopg import IntegrityError
+from sqlalchemy.exc import IntegrityError
+
 
 from starlette import status
 
@@ -28,7 +33,7 @@ router = APIRouter(
 bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # For token decode
-oauth2_bearer = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_bearer = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
 # Reusable Database Dependency
 db_dependency = Annotated[Session, Depends(get_db)]
@@ -36,6 +41,30 @@ db_dependency = Annotated[Session, Depends(get_db)]
 # For JWT Token
 SECRET_KEY = os.environ.get("SECRET_KEY")
 ALGORITHM = os.environ.get("ALGORITHM")
+
+
+# For templating
+templates = Jinja2Templates(directory="app/templates")
+
+
+### Pages ###
+@router.get("/login", name="login")
+def render_login_page(request: Request):
+	return templates.TemplateResponse(
+		request=request,
+		name="auth/login.html"
+	)
+
+
+@router.get("/registration", name="registration")
+def render_registration_page(request: Request):
+	return templates.TemplateResponse(
+		request=request,
+		name="auth/registration.html",
+	)
+
+### Endpoints ###
+
 
 
 # READ ALL (GET) - Get all Todos
@@ -64,9 +93,22 @@ def create_user(db: db_dependency, user_request: UserRequest):
 		db.add(user_model)
 		db.commit()
 		db.refresh(user_model)
-	except IntegrityError:
+		return {"message": "User created successfully"}
+	except IntegrityError as err:
 		db.rollback()
-		raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User already exists")
+		error_msg = str(err.orig).lower()
+
+		if "users_email_key" in error_msg or "(email)" in error_msg:
+			detail = "An account with this email already exists."
+		elif "users_username_key" in error_msg or "(username)" in error_msg:
+			detail = "This username is already taken."
+		else:
+			detail = "User with these details already exists."
+
+		raise HTTPException(
+			status_code=status.HTTP_409_CONFLICT,
+			detail=detail
+		)
 
 
 
@@ -95,7 +137,7 @@ def create_access_token(username: str, user_id: int, user_role: str | None, expi
 
 
 # CREATE (POST) - Endpoint to login authenticate user
-@router.post("/login", status_code=status.HTTP_200_OK)
+@router.post("/token", status_code=status.HTTP_200_OK)
 def login_for_access_token(db: db_dependency, form_data: Annotated[OAuth2PasswordRequestForm, Depends()]):
 	user = authenticate_user(form_data.username, form_data.password, db)
 	# pprint(vars(user))

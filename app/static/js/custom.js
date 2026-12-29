@@ -175,6 +175,7 @@ if (registrationForm) {
         const formData = new FormData(form);
         const data = Object.fromEntries(formData.entries());
         const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
 
         if (data.password !== data.confirm_password) {
             alert("Passwords do not match");
@@ -193,8 +194,10 @@ if (registrationForm) {
         // console.log(payload)
 
         try {
+            // Set loading state
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Creating account...';
+            submitBtn.innerHTML = '<span class="spinner"></span>\n' +
+                '  <span>Creating...</span>';
 
             const response = await fetch('/auth/create-user', {
                 method: 'POST',
@@ -205,6 +208,9 @@ if (registrationForm) {
             });
 
             if (response.ok) {
+                // 2. Give visual confirmation on the button
+                submitBtn.innerHTML = 'Registration successful!';
+
                 window.location.href = '/auth/login';
             } else {
                 // Handle error
@@ -223,8 +229,11 @@ if (registrationForm) {
             console.error('Error:', error);
             alert('An error occurred. Please try again.');
         } finally {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Register';
+            // Always reset the button after 1.5s, whether it succeeded or failed
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText; // Keep innerHTML here in case originalText has an icon
+                submitBtn.disabled = false;
+            }, 1500);
         }
     });
 }
