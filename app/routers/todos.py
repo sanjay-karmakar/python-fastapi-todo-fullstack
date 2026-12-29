@@ -76,7 +76,7 @@ async def read_one(db: db_dependency, todo_id: int = Path(gt=0)):
 	todo_model = db.query(models.Todos).filter(models.Todos.id == todo_id).first()
 
 	if todo_model is None:
-		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Not found.')
 
 	return todo_model
 
@@ -89,7 +89,7 @@ def update_todo(db: db_dependency, todo_request: TodoRequest, todo_id: int = Pat
 
 	# Return 404 if the ID doesn't exist
 	if todo_model is None:
-		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Not found.')
 
 	# Overwrite the existing fields with the validated request data
 	todo_model.title = todo_request.title
@@ -113,7 +113,7 @@ def delete_todo(db: db_dependency, todo_id: int = Path(gt=0)):
 
 	# Return 404 if the ID doesn't exist
 	if todo_model is None:
-		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+		raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Not found.')
 
 	# Stage the record for deletion and commit the change to MySQL
 	db.delete(todo_model)
