@@ -130,6 +130,8 @@ if (loginForm) {
 
         const form = event.target;
         const formData = new FormData(form);
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
 
         const payload = new URLSearchParams();
         for (const [key, value] of formData.entries()) {
@@ -137,6 +139,11 @@ if (loginForm) {
         }
 
         try {
+            // Set loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span>\n' +
+                '  <span>Sign in...</span>';
+
             const response = await fetch('/auth/token', {
                 method: 'POST',
                 headers: {
@@ -155,12 +162,26 @@ if (loginForm) {
                 window.location.href = '/todos/todo-page'; // Change this to your desired redirect page
             } else {
                 // Handle error
-                const errorData = await response.json();
-                alert(`Error: ${errorData.detail}`);
+                let errorMessage = 'Sign in failed.';
+                try {
+                    const errorData = await response.json();
+                    errorMessage = Array.isArray(errorData.detail)
+                        ? errorData.detail.map(e => `${e.loc[1]}: ${e.msg}`).join('\n')
+                        : errorData.detail || errorMessage;
+                } catch {
+                    errorMessage = `Server error (${response.status}). Please try again.`;
+                }
+                alert(`Error: ${errorMessage}`);
             }
         } catch (error) {
             console.error('Error:', error);
             alert('An error occurred. Please try again.');
+        } finally {
+            // Always reset the button after 1.5s, whether it succeeded or failed
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText; // Keep innerHTML here in case originalText has an icon
+                submitBtn.disabled = false;
+            }, 1500);
         }
     });
 }
