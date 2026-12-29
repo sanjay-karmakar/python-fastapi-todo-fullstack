@@ -28,7 +28,7 @@ router = APIRouter(
 bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # For token decode
-oauth2_bearer = OAuth2PasswordBearer(tokenUrl="/auth/token")
+oauth2_bearer = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 # Reusable Database Dependency
 db_dependency = Annotated[Session, Depends(get_db)]
