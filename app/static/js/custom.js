@@ -159,7 +159,7 @@ if (loginForm) {
                 logout();
                 // Save token to cookie
                 document.cookie = `access_token=${data.access_token}; path=/`;
-                window.location.href = '/todos/todo-page'; // Change this to your desired redirect page
+                window.location.href = '/todos/all-todos';
             } else {
                 // Handle error
                 let errorMessage = 'Sign in failed.';

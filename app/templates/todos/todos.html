@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block title %}All Todos | TodoApp{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        Your Todos
+    </div>
+    <div class="card-body">
+        <h5 class="title">
+            List of your todo's!
+        </h5>
+        <p class="card-text">
+            Information regarding stuff that needs to be complete
+        </p>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Is Complete?</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for todo in todos %}
+                <tr class="{{ 'pointer alert alert-success' if todo.complete else 'pointer' }}">
+                    <th scope="row">{{ loop.index }}</th>
+                    <td class="{{ 'strike-through-td' if todo.complete }}">{{ todo.title }}</td>
+                    <td>
+                        <span class="badge {{ 'bg-success' if todo.complete else 'bg-warning text-dark' }}">
+                            {{ 'Completed' if todo.complete else 'Pending' }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('edit-todo', todo_id=todo.id) }}" class="btn btn-sm btn-primary me-1">
+                            Edit
+                        </a>
+                        <button type="button" class="btn btn-sm btn-danger delete-todo-btn" data-id="{{ todo.id }}">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <a class="btn btn-primary" href="{{ url_for('add-todo') }}">Add New Todo</a>
+    </div>
+</div>
+{% endblock %}

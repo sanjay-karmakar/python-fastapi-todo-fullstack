@@ -1,13 +1,20 @@
+from pprint import pprint
 from typing import Annotated
 
 from database import get_db
 
-from fastapi import APIRouter, Depends, HTTPException, Path
+from fastapi import APIRouter, Depends, HTTPException, Path, Request
 from schemas import TodoRequest
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 import models
+
 from starlette import status
+
+# For templating
+from fastapi.templating import Jinja2Templates
+from starlette.responses import RedirectResponse
+
 
 # The dot (.) in from .auth import get_current_user signals a relative import—it tells Python to look for auth.py
 # inside the exact same package folder (routers/) as the current file (todos.py).
@@ -30,6 +37,58 @@ db_dependency = Annotated[Session, Depends(get_db)]
 # Depends(get_current_user): Tells FastAPI to execute your get_current_user function automatically
 # whenever a route using this dependency is called.
 user_dependency = Annotated[dict, Depends(get_current_user)]
+
+
+# For templating
+templates = Jinja2Templates(directory="app/templates")
+
+
+
+### If not logged in redirect ###
+def redirect_to_login():
+	redirect_response = RedirectResponse(url="/auth/login", status_code=status.HTTP_302_FOUND)
+	redirect_response.delete_cookie(key="access_token")
+	return redirect_response
+### If not logged in redirect ###
+
+
+### Pages ###
+@router.get("/all-todos", name="all-todos")
+def render_all_todos(request: Request, db: db_dependency):
+	token = request.cookies.get("access_token")
+	if not token:
+		return redirect_to_login()
+
+	try:
+		user = get_current_user(token)
+
+		if user is None:
+			return redirect_to_login()
+
+		todos = db.query(models.Todos).filter(models.Todos.user_id == user.get("user_id")).all()
+		return templates.TemplateResponse(
+			request=request,
+			name="todos/todos.html",
+			context={
+				"todos": todos,
+				"user": user,
+			}
+		)
+	except (HTTPException, SQLAlchemyError):
+		return redirect_to_login()
+
+
+@router.get("/add-todo", name="add-todo")
+def render_add_todo(request: Request, db: db_dependency):
+	pass
+
+
+@router.get("/edit-todo/{todo_id}", name="edit-todo")
+def render_edit_todo(request: Request, db: db_dependency, todo_id: int = Path(gt=0)):
+	pass
+
+
+### Endpoints ###
 
 
 
