@@ -9,10 +9,12 @@
     {% endblock %}
 </head>
 <body>
+    {% include "includes/_navbar.html" %}
+
     <div class="container">
         <!--Start:: Body-->
         {% block content %}
-        <h1>Welcome to the FastAPI Todo Project!</h1>
+        <h1 class="text-center">Welcome to the FastAPI Todo Project!</h1>
         {% endblock %}
         <!--End:: Body-->
     </div>
