@@ -36,9 +36,11 @@
                         <a href="{{ url_for('edit-todo', todo_id=todo.id) }}" class="btn btn-sm btn-primary me-1">
                             Edit
                         </a>
+                        {% if todo.complete %}
                         <button type="button" class="btn btn-sm btn-danger delete-todo-btn" data-id="{{ todo.id }}">
                             Delete
                         </button>
+                        {% endif %}
                     </td>
                 </tr>
             {% endfor %}

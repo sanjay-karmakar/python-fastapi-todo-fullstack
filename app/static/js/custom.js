@@ -7,6 +7,8 @@ if (todoForm) {
         const form = event.target;
         const formData = new FormData(form);
         const data = Object.fromEntries(formData.entries());
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
 
         const payload = {
             title: data.title,
@@ -16,7 +18,12 @@ if (todoForm) {
         };
 
         try {
-            const response = await fetch('/todos/todo', {
+            // Set loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span>\n' +
+                '  <span>Submitting...</span>';
+
+            const response = await fetch('/todos/create-todo', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -29,12 +36,26 @@ if (todoForm) {
                 form.reset(); // Clear the form
             } else {
                 // Handle error
-                const errorData = await response.json();
-                alert(`Error: ${errorData.detail}`);
+                let errorMessage = 'Add new todo failed.';
+                try {
+                    const errorData = await response.json();
+                    errorMessage = Array.isArray(errorData.detail)
+                        ? errorData.detail.map(e => `${e.loc[1]}: ${e.msg}`).join('\n')
+                        : errorData.detail || errorMessage;
+                } catch {
+                    errorMessage = `Server error (${response.status}). Please try again.`;
+                }
+                alert(`Error: ${errorMessage}`);
             }
         } catch (error) {
             console.error('Error:', error);
             alert('An error occurred. Please try again.');
+        } finally {
+            // Always reset the button after 1.5s, whether it succeeded or failed
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText; // Keep innerHTML here in case originalText has an icon
+                submitBtn.disabled = false;
+            }, 1500);
         }
     });
 }
@@ -49,6 +70,8 @@ if (editTodoForm) {
         const data = Object.fromEntries(formData.entries());
         var url = window.location.pathname;
         const todoId = url.substring(url.lastIndexOf('/') + 1);
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
 
         const payload = {
             title: data.title,
@@ -58,6 +81,11 @@ if (editTodoForm) {
         };
 
         try {
+            // Set loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span>\n' +
+                '  <span>Updating...</span>';
+
             const token = getCookie('access_token');
             console.log(token)
             if (!token) {
@@ -66,7 +94,7 @@ if (editTodoForm) {
 
             console.log(`${todoId}`)
 
-            const response = await fetch(`/todos/todo/${todoId}`, {
+            const response = await fetch(`/todos/update-todo/${todoId}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -76,29 +104,50 @@ if (editTodoForm) {
             });
 
             if (response.ok) {
-                window.location.href = '/todos/todo-page'; // Redirect to the todo page
+                window.location.href = '/todos/all-todos'; // Redirect to the todo page
             } else {
                 // Handle error
-                const errorData = await response.json();
-                alert(`Error: ${errorData.detail}`);
+                let errorMessage = 'Edit todo failed.';
+                try {
+                    const errorData = await response.json();
+                    errorMessage = Array.isArray(errorData.detail)
+                        ? errorData.detail.map(e => `${e.loc[1]}: ${e.msg}`).join('\n')
+                        : errorData.detail || errorMessage;
+                } catch {
+                    errorMessage = `Server error (${response.status}). Please try again.`;
+                }
+                alert(`Error: ${errorMessage}`);
             }
         } catch (error) {
             console.error('Error:', error);
             alert('An error occurred. Please try again.');
+        } finally {
+            // Always reset the button after 1.5s, whether it succeeded or failed
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText; // Keep innerHTML here in case originalText has an icon
+                submitBtn.disabled = false;
+            }, 1500);
         }
     });
+}
 
-    document.getElementById('deleteButton').addEventListener('click', async function () {
-        var url = window.location.pathname;
-        const todoId = url.substring(url.lastIndexOf('/') + 1);
+// Delete Todo from Table List
+document.querySelectorAll('.delete-todo-btn').forEach(button => {
+    button.addEventListener('click', async function () {
+        const todoId = this.dataset.id;
+
+        if (!confirm('Are you sure you want to delete this todo?')) {
+            return;
+        }
 
         try {
             const token = getCookie('access_token');
             if (!token) {
-                throw new Error('Authentication token not found');
+                window.location.href = '/auth/login';
+                return;
             }
 
-            const response = await fetch(`/todos/todo/${todoId}`, {
+            const response = await fetch(`/todos/delete-todo/${todoId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`
@@ -106,21 +155,26 @@ if (editTodoForm) {
             });
 
             if (response.ok) {
-                // Handle success
-                window.location.href = '/todos/todo-page'; // Redirect to the todo page
+                window.location.href = '/todos/all-todos';
             } else {
-                // Handle error
-                const errorData = await response.json();
-                alert(`Error: ${errorData.detail}`);
+                let errorMessage = 'Delete todo failed.';
+                try {
+                    const errorData = await response.json();
+                    errorMessage = Array.isArray(errorData.detail)
+                        ? errorData.detail.map(e => `${e.loc[1]}: ${e.msg}`).join('\n')
+                        : errorData.detail || errorMessage;
+                } catch {
+                    errorMessage = `Server error (${response.status}). Please try again.`;
+                }
+                alert(`Error: ${errorMessage}`);
             }
         } catch (error) {
             console.error('Error:', error);
             alert('An error occurred. Please try again.');
         }
     });
+});
 
-
-}
 
 // Login JS
 const loginForm = document.getElementById('loginForm');
@@ -290,5 +344,5 @@ function logout() {
     }
 
     // Redirect to the login page
-    window.location.href = '/auth/login-page';
+    window.location.href = '/auth/login';
 };

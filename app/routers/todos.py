@@ -79,14 +79,59 @@ def render_all_todos(request: Request, db: db_dependency):
 
 
 @router.get("/add-todo", name="add-todo")
-def render_add_todo(request: Request, db: db_dependency):
-	pass
+def render_add_todo(request: Request):
+	token = request.cookies.get("access_token")
+	if token is None:
+		return redirect_to_login()
+
+	# Validate JWT token only (redirect to log in if invalid/expired)
+	try:
+		user = get_current_user(token)
+		if user is None:
+			return redirect_to_login()
+
+		return templates.TemplateResponse(
+			request=request,
+			name="todos/add_todo.html",
+			context={
+				"user": user,
+			}
+		)
+
+	except (HTTPException, SQLAlchemyError):
+		return redirect_to_login()
 
 
 @router.get("/edit-todo/{todo_id}", name="edit-todo")
 def render_edit_todo(request: Request, db: db_dependency, todo_id: int = Path(gt=0)):
-	pass
+	token = request.cookies.get("access_token")
+	if token is None:
+		return redirect_to_login()
 
+	# 1. Validate JWT token only (redirect to log in if invalid/expired)
+	try:
+		user = get_current_user(token)
+		if user is None:
+			return redirect_to_login()
+	except HTTPException:
+		return redirect_to_login()
+
+	# 2. Fetch todo owned by the current user (redirect to todo list if not found)
+	try:
+		todo_model = db.query(models.Todos).filter(models.Todos.id == todo_id, models.Todos.user_id == user.get("user_id")).first()
+		if todo_model is None:
+			return RedirectResponse(url="/todos/all-todos", status_code=status.HTTP_302_FOUND)
+
+		return templates.TemplateResponse(
+			request=request,
+			name="todos/edit_todo.html",
+			context={
+				"todo": todo_model,
+				"user": user
+			}
+		)
+	except SQLAlchemyError:
+		return RedirectResponse(url="/todos/all-todos", status_code=status.HTTP_302_FOUND)
 
 ### Endpoints ###
 
@@ -142,9 +187,9 @@ async def read_one(db: db_dependency, todo_id: int = Path(gt=0)):
 
 # UPDATE (PUT) - Endpoint to update a todo item to the database
 @router.put("/update-todo/{todo_id}", status_code=status.HTTP_204_NO_CONTENT)
-def update_todo(db: db_dependency, todo_request: TodoRequest, todo_id: int = Path(gt=0)):
+def update_todo(db: db_dependency, user: user_dependency, todo_request: TodoRequest, todo_id: int = Path(gt=0)):
 	# Fetch the existing record from MySQL
-	todo_model = db.query(models.Todos).filter(models.Todos.id == todo_id).first()
+	todo_model = db.query(models.Todos).filter(models.Todos.id == todo_id).filter(models.Todos.user_id == user.get("user_id")).first()
 
 	# Return 404 if the ID doesn't exist
 	if todo_model is None:
