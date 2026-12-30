@@ -6,6 +6,10 @@ from routers import auth, todos
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 
+from fastapi.responses import RedirectResponse
+from starlette import status
+
+
 app = FastAPI()
 
 # Creates all tables defined in models.py if they don't exist yet
@@ -23,7 +27,8 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 @app.get("/")
 async def root(request: Request):
-	return templates.TemplateResponse(request=request, name="layout.html")
+	# return templates.TemplateResponse(request=request, name="layout.html")
+	return RedirectResponse(url="/todos/all-todos", status_code=status.HTTP_302_FOUND)
 
 
 app.include_router(auth.router)
