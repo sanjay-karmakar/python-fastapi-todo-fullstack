@@ -13,7 +13,7 @@ from passlib.context import CryptContext
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from jose import jwt, JWTError
 
-import models
+from app import models
 from app.database import get_db
 
 from app.schemas import UserRequest

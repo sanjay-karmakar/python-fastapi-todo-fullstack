@@ -10,7 +10,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 import pytest
-import models
+from app import models
 
 load_dotenv()
 
