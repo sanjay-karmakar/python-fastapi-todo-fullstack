@@ -1,10 +1,10 @@
 from pprint import pprint
 from typing import Annotated
 
-from database import get_db
+from app.database import get_db
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Request
-from schemas import TodoRequest
+from app.schemas import TodoRequest
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 import models

@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Request
-from database import Base, engine
-from routers import auth, todos
+from app.database import Base, engine
+from app.routers import auth, todos
 
 # For templating
 from fastapi.templating import Jinja2Templates

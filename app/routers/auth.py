@@ -14,9 +14,9 @@ from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from jose import jwt, JWTError
 
 import models
-from database import get_db
+from app.database import get_db
 
-from schemas import UserRequest
+from app.schemas import UserRequest
 from sqlalchemy.orm import Session
 # from psycopg import IntegrityError
 from sqlalchemy.exc import IntegrityError

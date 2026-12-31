@@ -2,9 +2,9 @@ import os
 from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 
-from database import Base
+from app.database import Base
 from main import app
-from routers.auth import bcrypt_context
+from app.routers.auth import bcrypt_context
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
